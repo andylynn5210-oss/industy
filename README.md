@@ -1,0 +1,66 @@
+# NEXUS 企业运营中台
+
+一个零第三方依赖的全栈企业运营中台：**原生前端 + Python 标准库 HTTP 服务 + SQLite 持久化 + REST API**。
+
+## 快速启动
+
+```bash
+cd nexus
+python server.py          # 默认 8787 端口
+# 或
+PORT=9000 python server.py
+# 或
+./start.sh
+```
+
+打开 <http://127.0.0.1:8787/>。
+
+首次启动会自动建库并写入种子数据（28 条审批、137 条订单、52 条审计日志、10 名成员）。
+`nexus.db` 为运行时生成文件，已被 `.gitignore` 忽略；删除它再启动即可重建。
+
+## 架构
+
+| 层 | 实现 |
+| --- | --- |
+| 前端 | `index.html` + `styles.css` + `app.js`，原生 JS，fetch 调 API |
+| 服务 | `server.py`，`ThreadingHTTPServer` + `BaseHTTPRequestHandler` |
+| 数据 | `nexus.db`，SQLite；表 `approvals` / `orders` / `logs` / `members` / `meta` |
+| 构建 | `build.py` 把三件套合并为单文件原型 `NEXUS_企业运营中台.html` |
+
+前端不做本地数据兜底：启动时请求 `/api/bootstrap` 拉取真实数据，所有写操作经 `mutate()` 落库后重新 `reload()` 再渲染。后端连不上时页面显式报错提示启动服务。
+
+## 界面
+
+六个视图：驾驶舱、审批中心、业务台账、团队权限、审计日志、偏好设置。
+含角色权限矩阵、审批状态机（pending → approved / rejected，重复审批返回 409）、批量订单状态更新、CSV 导出、命令面板、抽屉/弹窗/Toast、深浅主题与紧凑模式。
+
+## REST API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/health` | 健康检查，返回订单总数 |
+| GET | `/api/bootstrap` | 全量数据（审批/订单/日志/成员/元信息） |
+| POST | `/api/approvals` | 新增审批申请 |
+| POST | `/api/approvals/<id>/decision` | 审批决议，`decision` 为 `approved` / `rejected` |
+| POST | `/api/orders` | 新增合同/订单 |
+| POST | `/api/orders/bulk` | 批量更新订单状态（≤200 条） |
+| PATCH | `/api/orders/<id>` | 更新单条订单状态 |
+| POST | `/api/logs` | 写审计日志 |
+| POST | `/api/reset` | 清空并重置为种子数据 |
+
+响应统一为 JSON，`Cache-Control: no-store`，允许跨域（GET/POST/PATCH/OPTIONS）。
+
+## 企业网络 / 代理
+
+服务绑定 `0.0.0.0`，VPN 环境下可直接被内网访问。若 git 推送需要经过本地代理，本仓库已配置仓库级 `http.proxy` / `https.proxy`（不影响全局 git 配置）；代理地址变化时用：
+
+```bash
+git config http.proxy  http://127.0.0.1:50729
+git config https.proxy http://127.0.0.1:50729
+```
+
+推送到远端：
+
+```bash
+./push.sh https://github.com/<owner>/<repo>.git
+```

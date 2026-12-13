@@ -1,0 +1,16 @@
+.git
+.gitignore
+nexus.db
+nexus.db-journal
+nexus.db-wal
+nexus.db-shm
+__pycache__/
+*.pyc
+*.pyo
+*.log
+README.md
+build.py
+start.sh
+push.sh
+Dockerfile
+docker-compose.yml

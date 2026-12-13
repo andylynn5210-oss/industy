@@ -18,6 +18,25 @@ PORT=9000 python server.py
 首次启动会自动建库并写入种子数据（28 条审批、137 条订单、52 条审计日志、10 名成员）。
 `nexus.db` 为运行时生成文件，已被 `.gitignore` 忽略；删除它再启动即可重建。
 
+## Docker 运行
+
+```bash
+cd nexus
+docker compose build
+docker compose up -d
+```
+
+同样打开 <http://127.0.0.1:8787/>。镜像只基于 `python:3.12-slim` + 四个源码文件，无 pip 依赖；带 `/api/health` 健康检查。
+
+数据库由容器内的 `NEXUS_DATA_DIR=/data` 指向 named volume `nexus_nexus-data`，**重启或重建容器数据不丢**；不设该环境变量时数据库仍写在脚本同目录，兼容本地直跑。
+
+若 Docker Hub 直连不通，无需改 Docker 全局配置，按镜像站前缀拉取并打标即可：
+
+```bash
+docker pull docker.m.daocloud.io/library/python:3.12-slim
+docker tag docker.m.daocloud.io/library/python:3.12-slim python:3.12-slim
+```
+
 ## 架构
 
 | 层 | 实现 |

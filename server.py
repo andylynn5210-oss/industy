@@ -8,7 +8,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, unquote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(BASE, 'nexus.db')
+# In a container, point NEXUS_DATA_DIR at a mounted volume so the SQLite file survives restarts.
+DATA_DIR = os.environ.get('NEXUS_DATA_DIR', BASE)
+os.makedirs(DATA_DIR, exist_ok=True)
+DB = os.path.join(DATA_DIR, 'nexus.db')
 NOW = datetime.datetime.now()
 SEED = 20261213
 

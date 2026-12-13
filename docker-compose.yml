@@ -1,0 +1,16 @@
+services:
+  nexus:
+    build: .
+    image: nexus-ops:local
+    container_name: nexus-ops
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      NEXUS_DATA_DIR: /data
+    volumes:
+      - nexus-data:/data
+    restart: unless-stopped
+
+volumes:
+  nexus-data:

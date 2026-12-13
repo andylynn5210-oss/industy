@@ -35,7 +35,29 @@ docker compose up -d
 ```bash
 docker pull docker.m.daocloud.io/library/python:3.12-slim
 docker tag docker.m.daocloud.io/library/python:3.12-slim python:3.12-slim
+docker pull docker.m.daocloud.io/library/nginx:alpine
+docker tag docker.m.daocloud.io/library/nginx:alpine nginx:alpine
 ```
+
+## 多服务编排（前后端拆分）
+
+```bash
+docker compose -f docker-compose.full.yml up -d --build
+```
+
+打开 <http://127.0.0.1:8080/>。五个服务：
+
+| 服务 | 作用 |
+| --- | --- |
+| `gateway` | nginx 反代，`/api/*` 转给 api，其余转给 web |
+| `web` | nginx 静态托管 `index.html` / `styles.css` / `app.js` |
+| `api` | Python 后端 + SQLite 数据卷 `nexus-full_nexus-api-data` |
+| `postgres` | PostgreSQL 16，配套业务库位 |
+| `redis` | 缓存位 |
+
+项目名 `nexus-full` 与单容器版隔离，两套可同时运行（8080 / 8787）。前端 `app.js` 用相对路径 `/api/...` 发请求，经网关反代天然契合，无需改一行前端代码。
+
+**取舍说明**：主数据仍用 SQLite，PostgreSQL / Redis 是配套服务位，没有硬换主库。因为后端坚持零第三方依赖，且本地 `python server.py` 直跑必须继续可用；真要换成 PostgreSQL 主库需要引入 psycopg 并重写全部 SQL 占位符与方言，属于另一次重构。
 
 ## 架构
 

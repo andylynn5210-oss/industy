@@ -1,0 +1,67 @@
+name: nexus-full
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    image: nexus-gateway:local
+    container_name: nexus-gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - web
+      - api
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: nexus-web:local
+    container_name: nexus-web
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: nexus-api:local
+    container_name: nexus-api
+    environment:
+      PORT: "8787"
+      NEXUS_DATA_DIR: /data
+    volumes:
+      - nexus-api-data:/data
+    restart: unless-stopped
+
+  postgres:
+    image: docker.m.daocloud.io/library/postgres:16-alpine
+    container_name: nexus-postgres
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus-local-only
+      POSTGRES_DB: nexus
+    volumes:
+      - nexus-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus -d nexus"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: docker.m.daocloud.io/library/redis:7-alpine
+    container_name: nexus-redis
+    volumes:
+      - nexus-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  nexus-api-data:
+  nexus-pg-data:
+  nexus-redis-data:

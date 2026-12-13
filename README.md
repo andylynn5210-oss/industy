@@ -52,11 +52,10 @@ PORT=9000 python server.py
 
 ## 企业网络 / 代理
 
-服务绑定 `0.0.0.0`，VPN 环境下可直接被内网访问。若 git 推送需要经过本地代理，本仓库已配置仓库级 `http.proxy` / `https.proxy`（不影响全局 git 配置）；代理地址变化时用：
+服务绑定 `0.0.0.0`，VPN 环境下可直接被内网访问。若 git 推送需要经过本地代理，**不要把代理端口写进 git config**：本机代理端口是动态分配的（会话级 `HTTPS_PROXY`，或加速器常驻的 `127.0.0.1:9876`），写死后端口一变就会报 `Failed to connect ... over proxy`。`push.sh` 会自动优先读 `HTTPS_PROXY`、回退到 `9876`，并以 `-c` 单次传参，不落盘：
 
 ```bash
-git config http.proxy  http://127.0.0.1:50729
-git config https.proxy http://127.0.0.1:50729
+git -c http.proxy="$HTTPS_PROXY" -c https.proxy="$HTTPS_PROXY" push origin main
 ```
 
 推送到远端：

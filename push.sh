@@ -20,5 +20,10 @@ else
 fi
 
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+
+# Proxy is session-dependent: never hard-code the port in git config.
+# Prefer the injected HTTPS_PROXY, fall back to the accelerator's stable local proxy.
+PROXY="${HTTPS_PROXY:-${https_proxy:-http://127.0.0.1:9876}}"
+echo "使用代理: ${PROXY}"
 echo "推送 ${BRANCH} -> ${REMOTE}"
-git push -u origin "${BRANCH}"
+git -c "http.proxy=${PROXY}" -c "https.proxy=${PROXY}" push -u origin "${BRANCH}"
